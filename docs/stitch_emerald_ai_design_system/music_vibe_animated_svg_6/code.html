@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+    }
+  </style>
+</head>
+<body>
+<!-- STITCH_SVG_START:ANIMATION_42 class="fixed inset-0 w-full h-full" --><div class="fixed inset-0 w-full h-full" id="animated-svg-ANIMATION_42" style="display:block;"><svg viewbox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<filter height="140%" id="emerald-glow" width="140%" x="-20%" y="-20%">
+<fegaussianblur result="blur" stddeviation="1.5"></fegaussianblur>
+<fecomposite in="SourceGraphic" in2="blur" operator="over"></fecomposite>
+</filter>
+</defs>
+<g transform="translate(50, 50)">
+<!-- Main Body Group for Head-Bobbing/Vibing -->
+<g>
+<animatetransform attributename="transform" calcmode="spline" dur="0.6s" keysplines="0.4 0 0.2 1; 0.4 0 0.2 1" repeatcount="indefinite" type="translate" values="0,0; 0,3; 0,0"></animatetransform>
+<animatetransform additive="sum" attributename="transform" dur="1.2s" repeatcount="indefinite" type="rotate" values="0; -2; 2; 0"></animatetransform>
+<!-- Main Spark Shape -->
+<path d="M-15 -20 C-25 -20, -30 -10, -30 0 C-30 20, -20 35, 0 35 C20 35, 30 20, 30 0 C30 -10, 25 -20, 15 -20 Z" fill="none" stroke="#E4E4E7" stroke-linecap="round" stroke-width="2.5"></path>
+<!-- Vibing Eyes (Closed with a happy curve) -->
+<path d="M-12 -5 Q-10 -8, -8 -5" fill="none" stroke="#E4E4E7" stroke-linecap="round" stroke-width="2"></path>
+<path d="M8 -5 Q10 -8, 12 -5" fill="none" stroke="#E4E4E7" stroke-linecap="round" stroke-width="2"></path>
+<!-- Small Smile -->
+<path d="M-4 12 Q0 15, 4 12" fill="none" stroke="#E4E4E7" stroke-linecap="round" stroke-width="2"></path>
+<!-- Intelligence Spark (Pulsing with the beat) -->
+<path d="M0 -35 L3 -30 L0 -25 L-3 -30 Z" fill="#10B981" filter="url(#emerald-glow)">
+<animate attributename="opacity" dur="0.6s" repeatcount="indefinite" values="0.6; 1; 0.6"></animate>
+<animatetransform additive="sum" attributename="transform" dur="0.6s" repeatcount="indefinite" type="scale" values="1; 1.2; 1"></animatetransform>
+</path>
+</g>
+<!-- Sound Waves / Beat Visualizer Circles -->
+<g filter="url(#emerald-glow)" opacity="0.4">
+<circle cx="0" cy="0" fill="none" r="38" stroke="#10B981" stroke-dasharray="2, 6" stroke-width="1">
+<animate attributename="r" dur="0.6s" repeatcount="indefinite" values="38; 45; 38"></animate>
+<animate attributename="opacity" dur="0.6s" repeatcount="indefinite" values="0.4; 0.1; 0.4"></animate>
+</circle>
+<circle cx="0" cy="0" fill="none" r="32" stroke="#10B981" stroke-dasharray="4, 8" stroke-width="1">
+<animate attributename="r" begin="0.1s" dur="0.6s" repeatcount="indefinite" values="32; 38; 32"></animate>
+<animate attributename="opacity" begin="0.1s" dur="0.6s" repeatcount="indefinite" values="0.3; 0.05; 0.3"></animate>
+</circle>
+</g>
+</g>
+</svg></div><!-- STITCH_SVG_END:ANIMATION_42 -->
+</body>
+</html>

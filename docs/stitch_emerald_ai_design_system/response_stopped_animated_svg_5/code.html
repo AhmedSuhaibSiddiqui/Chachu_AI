@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+    }
+  </style>
+</head>
+<body>
+<!-- STITCH_SVG_START:ANIMATION_41 class="fixed inset-0 w-full h-full" --><div class="fixed inset-0 w-full h-full" id="animated-svg-ANIMATION_41" style="display:block;"><!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+    }
+</style>
+</head>
+<body>
+<div class="fixed inset-0 w-full h-full" id="animated-svg-CHACHU_PLEADING">
+<svg viewbox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<filter height="140%" id="emerald-glow" width="140%" x="-20%" y="-20%">
+<fegaussianblur result="blur" stddeviation="1.5"></fegaussianblur>
+<fecomposite in="SourceGraphic" in2="blur" operator="over"></fecomposite>
+</filter>
+<filter height="200%" id="tear-glow" width="200%" x="-50%" y="-50%">
+<fegaussianblur result="blur" stddeviation="0.8"></fegaussianblur>
+<fecomposite in="SourceGraphic" in2="blur" operator="over"></fecomposite>
+</filter>
+</defs>
+<g transform="translate(50, 50)">
+<!-- Dejected Body Sway -->
+<g>
+<animatetransform attributename="transform" dur="5s" repeatcount="indefinite" type="translate" values="0,0; 0,1.5; 0,0"></animatetransform>
+<!-- Main Spark Shape -->
+<path d="M-15 -20 C-25 -20, -30 -10, -30 0 C-30 20, -20 35, 0 35 C20 35, 30 20, 30 0 C30 -10, 25 -20, 15 -20 Z" fill="none" stroke="#E4E4E7" stroke-linecap="round" stroke-width="2.5"></path>
+<!-- Pleading Eyes -->
+<g fill="#E4E4E7">
+<!-- Left Eye -->
+<g transform="translate(-10, -2)">
+<!-- Large pupil -->
+<circle cx="0" cy="0" opacity="0.9" r="5"></circle>
+<!-- Glimmer top-left -->
+<circle cx="-1.5" cy="-1.5" fill="white" r="1.5"></circle>
+<!-- Tiny glimmer bottom-right -->
+<circle cx="1.5" cy="1.5" fill="white" opacity="0.6" r="0.8"></circle>
+<animatetransform attributename="transform" dur="5s" repeatcount="indefinite" type="translate" values="-10,-2; -10,-1; -10,-2"></animatetransform>
+</g>
+<!-- Right Eye -->
+<g transform="translate(10, -2)">
+<!-- Large pupil -->
+<circle cx="0" cy="0" opacity="0.9" r="5"></circle>
+<!-- Glimmer top-left -->
+<circle cx="-1.5" cy="-1.5" fill="white" r="1.5"></circle>
+<!-- Tiny glimmer bottom-right -->
+<circle cx="1.5" cy="1.5" fill="white" opacity="0.6" r="0.8"></circle>
+<animatetransform attributename="transform" dur="5s" repeatcount="indefinite" type="translate" values="10,-2; 10,-1; 10,-2"></animatetransform>
+</g>
+</g>
+<!-- The "Actual" Tear Animation -->
+<!-- Shape is a teardrop, not a circle -->
+<g opacity="0" transform="translate(13, 1)">
+<path d="M0,0 Q2,2 0,4 Q-2,2 0,0 Z" fill="#10B981" filter="url(#tear-glow)">
+<animate attributename="d" dur="3s" repeatcount="indefinite" values="M0,0 Q1,1 0,2 Q-1,1 0,0 Z; M0,0 Q2.5,2.5 0,5 Q-2.5,2.5 0,0 Z; M0,0 Q1,1 0,2 Q-1,1 0,0 Z"></animate>
+</path>
+<animate attributename="transform" begin="0.5s;tearCycle.end+3s" dur="2s" fill="freeze" id="tearCycle" type="translate" values="13,1; 13,12"></animate>
+<animate attributename="opacity" begin="0.5s;tearCycle.end+3s" dur="2s" fill="freeze" keytimes="0; 0.1; 0.8; 1" values="0; 1; 1; 0"></animate>
+</g>
+<!-- Wiping Arm/Hand -->
+<path d="M25 15 Q28 5, 18 1" fill="none" opacity="0" stroke="#E4E4E7" stroke-dasharray="30" stroke-dashoffset="30" stroke-linecap="round" stroke-width="2">
+<animate attributename="stroke-dashoffset" begin="tearCycle.end-0.3s" dur="0.8s" fill="freeze" values="30; 0; 30"></animate>
+<animate attributename="opacity" begin="tearCycle.end-0.3s" dur="0.8s" fill="freeze" keytimes="0; 0.1; 0.9; 1" values="0; 1; 1; 0"></animate>
+</path>
+<!-- Trembling Sad Mouth -->
+<path d="M-4 15 Q0 12, 4 15" fill="none" stroke="#E4E4E7" stroke-linecap="round" stroke-width="2">
+<animate attributename="d" dur="0.2s" repeatcount="indefinite" values="M-4 15 Q0 12, 4 15; M-4.5 15.2 Q0 11.8, 4.5 15.2; M-4 15 Q0 12, 4 15"></animate>
+</path>
+<!-- Intelligence Glow / Spark (Dimmed/Low energy) -->
+<path d="M0 -35 L3 -30 L0 -25 L-3 -30 Z" fill="#10B981" filter="url(#emerald-glow)">
+<animate attributename="opacity" dur="4s" repeatcount="indefinite" values="0.2;0.5;0.2"></animate>
+<animatetransform additive="sum" attributename="transform" dur="4s" repeatcount="indefinite" type="scale" values="0.8;0.95;0.8"></animatetransform>
+</path>
+</g>
+</g>
+</svg>
+</div>
+</body>
+</html></div><!-- STITCH_SVG_END:ANIMATION_41 -->
+</body>
+</html>
