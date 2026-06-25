@@ -29,7 +29,7 @@ This is the Vite + React frontend for the Chachu AI project. It provides the con
 
 ## 📸 Screenshots
 
-- **Chat & Auth:**
+- **Login & Signup:**
   ![Welcome/Login](../screenshots/login.png)
 - **Settings & Appearance:**
   ![Settings Panel](../screenshots/settings_appearence.png)

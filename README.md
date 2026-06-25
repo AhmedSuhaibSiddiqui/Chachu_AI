@@ -1,6 +1,10 @@
-# Chachu AI
+# 🌟 Chachu AI
 
-Chachu AI is a generalized, rule-based personal assistant chatbot built around the "Chachu" persona—a friendly, desi, Roman Urdu/English-speaking helper. It provides domain-specific tips, mood-matched YouTube video recommendations, and reacts with dynamic sound effects. 
+<div align="center">
+  <p><strong>A highly responsive, rule-based personal assistant web app featuring domain-specific skills, dynamic sound effects, and inline YouTube video integration.</strong></p>
+</div>
+
+Chachu AI is built around the "Chachu" persona—a friendly, desi, Roman Urdu/English-speaking helper. It provides domain-specific tips, mood-matched YouTube video recommendations, and reacts with dynamic sound effects.
 
 > **Note:** This project is intentionally built *without* relying on LLMs (like OpenAI or Gemini) to demonstrate a complex, responsive deterministic engine.
 
@@ -29,10 +33,6 @@ sequenceDiagram
     App-->>User: Display Reply & YouTube Embed
 ```
 
-<div align="center">
-  <img src="screenshots/logo.png" alt="Chachu AI Logo" width="200" />
-</div>
-
 ## 📸 Screenshots
 
 - **Main Interface:**
@@ -40,7 +40,7 @@ sequenceDiagram
 - **Chat Response:**
   ![Chat Response](screenshots/response_gen2.png)
 - **YouTube Embed Integration:**
-  ![YouTube Embeds](screenshots/play_song3(compact_player).png)
+  ![YouTube Embeds](screenshots/play_song1.png)
 - **Web App Generation:**
   ![Web App Generation](screenshots/web_gen2.png)
 - **Skill Outputs (Recipe):**
@@ -54,4 +54,5 @@ This is a mono-repo containing both the `frontend` and `backend`.
 2. **Backend Setup**: Navigate to `backend/` and read the [Backend README](backend/README.md) for FastAPI and PostgreSQL instructions.
 
 ## 📜 License
-(Add your license here)
+
+This project is licensed under the MIT License. See the LICENSE file for more information.
