@@ -23,14 +23,18 @@ export default function LandingPage({ sessionId }: Props) {
 
     try {
       if (isLogin) {
-        await login(email, password, sessionId);
+        localStorage.removeItem('session_id'); // Ensure fresh empty state upon login
+        await login(email, password); // Don't pass sessionId
         toast.success('Welcome back to Chachu AI!');
+        window.location.reload();
       } else {
         if (!username.trim()) {
           throw new Error('Username is required');
         }
-        await signup(username, email, password, sessionId);
+        localStorage.removeItem('session_id'); // Ensure fresh empty state upon signup
+        await signup(username, email, password); // Don't pass sessionId
         toast.success('Account created! Welcome to Chachu AI.');
+        window.location.reload();
       }
     } catch (err: any) {
       setErrorMsg(err.message || 'An error occurred during authentication.');
@@ -55,12 +59,22 @@ export default function LandingPage({ sessionId }: Props) {
 
   return (
     <div 
-      className="min-h-screen w-full flex bg-[#1A1A1A] text-[#FFFFFF] overflow-hidden select-none"
+      className="min-h-screen w-full flex bg-[#1A1A1A] text-[#FFFFFF] overflow-hidden select-none relative"
       style={{ fontFamily: "'Poppins', sans-serif" }}
     >
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        @keyframes rotate-gradient {
+          0% {
+            transform: rotate(0deg);
+          }
+          100% {
+            transform: rotate(360deg);
+          }
+        }
       `}</style>
+
 
       {/* Left Column: Form Container */}
       <motion.div 
@@ -232,18 +246,31 @@ export default function LandingPage({ sessionId }: Props) {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 1 }}
-        className="hidden lg:flex lg:w-[55%] xl:w-[60%] relative bg-black items-center justify-center"
+        className="hidden lg:flex lg:w-[55%] xl:w-[60%] relative bg-black items-center justify-center overflow-hidden"
       >
+        {/* Moving Mesh Gradient Background */}
+        <div 
+          className="absolute pointer-events-none z-0 opacity-85"
+          style={{
+            width: '180%',
+            height: '180%',
+            top: '-40%',
+            left: '-40%',
+            background: 'radial-gradient(circle at 30% 35%, rgba(16, 185, 129, 0.16) 0%, transparent 50%), radial-gradient(circle at 70% 60%, rgba(5, 150, 105, 0.12) 0%, transparent 50%), radial-gradient(circle at 40% 75%, rgba(52, 211, 153, 0.08) 0%, transparent 45%)',
+            animation: 'rotate-gradient 35s linear infinite',
+          }}
+        />
+
         {/* Subtle tint overlay to tie video into the theme */}
         <div className="absolute inset-0 bg-gradient-to-tr from-[#10B981]/20 to-[#059669]/10 z-10 pointer-events-none mix-blend-color"></div>
-        <div className="absolute inset-0 bg-black/30 z-10 pointer-events-none"></div>
+        <div className="absolute inset-0 bg-black/45 z-10 pointer-events-none"></div>
 
         <video
           autoPlay
           loop
           muted
           playsInline
-          className="absolute inset-0 w-full h-full object-cover"
+          className="absolute inset-0 w-full h-full object-cover opacity-40 z-0 mix-blend-screen"
           src="https://cdn.pixabay.com/video/2023/10/22/186115-877649014_large.mp4"
         />
 
@@ -252,7 +279,7 @@ export default function LandingPage({ sessionId }: Props) {
           initial={{ y: 50, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.8, duration: 0.6 }}
-          className="relative z-20 p-12 max-w-lg text-center backdrop-blur-md bg-black/20 border border-white/10 rounded-3xl shadow-2xl"
+          className="relative z-20 p-12 max-w-lg text-center backdrop-blur-md bg-black/30 border border-white/10 rounded-3xl shadow-2xl"
         >
           <h2 className="text-3xl font-bold mb-4">Empower Your Creativity</h2>
           <p className="text-white/80 leading-relaxed text-sm">

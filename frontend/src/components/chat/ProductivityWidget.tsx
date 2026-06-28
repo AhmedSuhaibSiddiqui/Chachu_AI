@@ -93,9 +93,10 @@ export default function ProductivityWidget({ data }: ProductivityWidgetProps) {
             <button type="button"
               key={task.id}
               onClick={() => toggleTask(task.id)}
-              className="w-full flex items-start gap-3 p-3 rounded-xl transition-colors duration-200 group text-left"
+              className="w-full flex items-start gap-3 p-3 rounded-xl transition-colors duration-200 group text-left whitespace-normal"
               style={{
                 background: checked ? 'var(--accent-glow)' : 'transparent',
+                whiteSpace: 'normal'
               }}
             >
               <div 

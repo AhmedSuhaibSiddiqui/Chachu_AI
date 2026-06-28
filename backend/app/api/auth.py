@@ -73,6 +73,12 @@ async def signup(
 
     # Link session if provided
     if session_id:
+        sess = await crud.get_session_by_id(db, session_id)
+        if sess and sess.user_id is not None and sess.user_id != new_user.id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="This session belongs to another user."
+            )
         await crud.get_or_create_session(db, session_id, new_user.id)
         log.info(
             f"Associated active session {session_id} with new user {new_user.username}"
@@ -104,6 +110,12 @@ async def login(
 
     # Link session if provided
     if session_id:
+        sess = await crud.get_session_by_id(db, session_id)
+        if sess and sess.user_id is not None and sess.user_id != user.id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="This session belongs to another user."
+            )
         await crud.get_or_create_session(db, session_id, user.id)
         log.info(
             f"Associated active session {session_id} with logged-in user {user.username}"

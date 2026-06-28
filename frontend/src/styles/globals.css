@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -416,3 +417,65 @@ select option {
     transition-delay: 0s !important;
   }
 }
+
+/* ── Word Document Premium Preview Styling ────────────────────────── */
+.docx-preview {
+  font-family: 'Poppins', sans-serif !important;
+  line-height: 1.6;
+}
+
+.docx-preview h1, 
+.docx-preview h2, 
+.docx-preview h3, 
+.docx-preview h4 {
+  font-family: 'Poppins', sans-serif !important;
+  color: #047857 !important; /* Emerald green theme consistent with colors! */
+  font-weight: 700;
+  margin-top: 1.5em;
+  margin-bottom: 0.5em;
+}
+
+.docx-preview h1 {
+  font-size: 2.25rem;
+  border-bottom: 2px solid rgba(4, 120, 87, 0.15);
+  padding-bottom: 0.3em;
+}
+
+.docx-preview h2 {
+  font-size: 1.75rem;
+  border-bottom: 1px solid rgba(4, 120, 87, 0.1);
+  padding-bottom: 0.2em;
+}
+
+.docx-preview h3 {
+  font-size: 1.4rem;
+}
+
+.docx-preview p {
+  margin-bottom: 1.25em;
+  font-size: 1rem;
+  color: #1f2937;
+  text-align: justify;
+}
+
+.docx-preview ul, 
+.docx-preview ol {
+  margin-bottom: 1.25em;
+  padding-left: 1.5em;
+}
+
+.docx-preview li {
+  margin-bottom: 0.5em;
+  color: #1f2937;
+}
+
+.docx-preview blockquote {
+  border-left: 4px solid #10b981;
+  background-color: #f0fdf4;
+  padding: 1rem 1.5rem;
+  margin: 1.5em 0;
+  border-radius: 0 8px 8px 0;
+  font-style: italic;
+  color: #065f46;
+}
+

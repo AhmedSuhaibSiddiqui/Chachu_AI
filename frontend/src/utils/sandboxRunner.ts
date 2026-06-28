@@ -165,6 +165,15 @@ export async function runPython(
       }
     });
     
+    onStatus('Installing dependencies (if any)...');
+    try {
+      await pyodide.loadPackagesFromImports(code);
+    } catch (e) {
+      console.warn("Could not load some python packages:", e);
+    }
+    
+    onStatus('Running...');
+    
     const pyResult = await pyodide.runPythonAsync(code);
     const elapsed = Math.round(performance.now() - startTime);
     

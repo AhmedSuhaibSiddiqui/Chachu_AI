@@ -64,18 +64,108 @@ export default function ArtifactPreview({ blocks }: Props) {
 
       if (reactBlocks.length > 0) {
         sandboxCode = sandboxCode.replace(/import\s+{([^}]+)}\s+from\s+['"]lucide-react['"];?/g, (_, p1) => {
-          const icons = p1.split(',').map((i: string) => i.trim());
-          return icons.map((i: string) => `var ${i} = (props) => React.createElement('span', { className: 'lucide-mock', ...props }, '[${i}]');`).join('\n');
+          const icons = p1.split(',').map((i: string) => i.trim()).filter(Boolean);
+          return icons.map((i: string) => {
+            const parts = i.split(/\s+as\s+/);
+            const originalName = parts[0].trim();
+            const componentName = parts.length > 1 ? parts[1].trim() : originalName;
+            
+            return `var ${componentName} = ({ color = 'currentColor', size = 24, strokeWidth = 2, className = '', ...props }) => {
+              const iconName = '${originalName}';
+              const iconsObj = window.lucide?.icons || window.lucide || {};
+              let iconNode = iconsObj[iconName];
+              if (!iconNode) {
+                const lowerName = iconName.toLowerCase();
+                const key = Object.keys(iconsObj).find(k => k.toLowerCase() === lowerName || k.replace(/-/g, '').toLowerCase() === lowerName);
+                if (key) iconNode = iconsObj[key];
+              }
+              
+              if (!iconNode) return React.createElement('span', { className: 'lucide-mock', ...props }, '[' + iconName + ']');
+              
+              // Depending on the lucide version, iconNode might be an array of children or an array starting with 'svg'
+              const children = Array.isArray(iconNode) && iconNode[0] === 'svg' && Array.isArray(iconNode[2]) ? iconNode[2] : iconNode;
+              
+              return React.createElement('svg', {
+                xmlns: 'http://www.w3.org/2000/svg',
+                width: size,
+                height: size,
+                viewBox: '0 0 24 24',
+                fill: 'none',
+                stroke: color,
+                strokeWidth: strokeWidth,
+                strokeLinecap: 'round',
+                strokeLinejoin: 'round',
+                className: className,
+                ...props,
+                dangerouslySetInnerHTML: {
+                  __html: Array.isArray(children) ? children.map(node => {
+                    const tag = node[0];
+                    const attrs = node[1] || {};
+                    const attrString = Object.keys(attrs).map(k => k + '="' + attrs[k] + '"').join(' ');
+                    return '<' + tag + ' ' + attrString + '></' + tag + '>';
+                  }).join('') : ''
+                }
+              });
+            };`;
+          }).join('\n');
         });
 
         sandboxCode = sandboxCode
           .replace(/import\s+(?:React,\s+)?{?[^}]*}?\s+from\s+['"]react['"];?/g, '')
           .replace(/import\s+.*?from\s+['"].*?['"];?/g, '')
           .replace(/import\s+['"].*?['"];?/g, '')
+          .replace(/export\s+default\s+function\s+([a-zA-Z0-9_]+)/g, 'function $1')
+          .replace(/export\s+default\s+class\s+([a-zA-Z0-9_]+)/g, 'class $1')
           .replace(/export\s+default\s+/g, 'module.exports.default = ')
           .replace(/export\s+{[^}]+};?/g, '')
           .replace(/export\s+(const|function|class|let|var)/g, '$1');
       }
+
+      // Safe CSS cleanup
+      const safeCustomCss = customCss.replace(/<\/style>/gi, '');
+
+      // Extract component names to register them on window.__sandbox_components
+      const componentNames: string[] = [];
+      const funcRegex = /\bfunction\s+([A-Z][a-zA-Z0-9_]*)\b/g;
+      const classRegex = /\bclass\s+([A-Z][a-zA-Z0-9_]*)\b/g;
+      const varRegex = /\b(?:const|let|var)\s+([A-Z][a-zA-Z0-9_]*)\b/g;
+
+      let match;
+      const seen = new Set<string>();
+
+      while ((match = funcRegex.exec(sandboxCode)) !== null) {
+        if (!seen.has(match[1])) {
+          seen.add(match[1]);
+          componentNames.push(match[1]);
+        }
+      }
+      while ((match = classRegex.exec(sandboxCode)) !== null) {
+        if (!seen.has(match[1])) {
+          seen.add(match[1]);
+          componentNames.push(match[1]);
+        }
+      }
+      while ((match = varRegex.exec(sandboxCode)) !== null) {
+        if (!seen.has(match[1])) {
+          seen.add(match[1]);
+          componentNames.push(match[1]);
+        }
+      }
+
+      const registryCode = `
+        window.__sandbox_components = window.__sandbox_components || {};
+        ${componentNames.map(name => `try { window.__sandbox_components['${name}'] = ${name}; } catch(e) {}`).join('\n')}
+      `;
+
+      // Escape all </script> occurrences inside sandboxCode and registryCode to prevent XSS
+      const escapedSandboxCode = sandboxCode.replace(/<\/script>/gi, '<\\/script>');
+      const escapedRegistryCode = registryCode.replace(/<\/script>/gi, '<\\/script>');
+
+      const possibleNames = reactBlocks
+        .map(b => b.title.replace(/\.[^/.]+$/, "").replace(/[^a-zA-Z0-9_]/g, ""))
+        .filter(name => /^[A-Z]/.test(name))
+        .reverse();
+      const escapedPossibleNamesStr = JSON.stringify(possibleNames).replace(/<\/script>/gi, '<\\/script>');
 
       const content = reactBlocks.length > 0 ? `
         <!DOCTYPE html>
@@ -87,6 +177,7 @@ export default function ArtifactPreview({ blocks }: Props) {
             <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
             <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
             <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+            <script src="https://unpkg.com/lucide@latest"></script>
             <script>
               Babel.registerPreset('react-classic', {
                 presets: [[Babel.availablePresets['react'], { runtime: 'classic' }]]
@@ -96,7 +187,7 @@ export default function ArtifactPreview({ blocks }: Props) {
               body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: transparent; color: #f8fafc; }
               * { box-sizing: border-box; }
               .lucide-mock { display: inline-flex; align-items: center; justify-content: center; font-size: 10px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; padding: 2px 4px; color: #94a3b8; }
-              ${customCss}
+              ${safeCustomCss}
             </style>
           </head>
           <body>
@@ -126,7 +217,8 @@ export default function ArtifactPreview({ blocks }: Props) {
                 });
                 const AnimatePresence = ({ children }) => React.createElement(React.Fragment, null, children);
 
-                ${sandboxCode}
+                ${escapedSandboxCode}
+                ${escapedRegistryCode}
 
                 const _sandboxRootEl = document.getElementById('root');
                 const _sandboxReactRoot = ReactDOM.createRoot(_sandboxRootEl);
@@ -137,7 +229,30 @@ export default function ArtifactPreview({ blocks }: Props) {
                 } else if (typeof DefaultExport !== 'undefined') {
                    _sandboxReactRoot.render(React.createElement(DefaultExport));
                 } else {
-                   _sandboxRootEl.innerHTML = '<div style="color:#f87171; padding: 20px;">Could not find a default export component to render.</div>';
+                   const possibleNames = ${escapedPossibleNamesStr};
+                   let rendered = false;
+                   const registry = window.__sandbox_components || {};
+                   for (const name of possibleNames) {
+                      const comp = registry[name];
+                      if (typeof comp === 'function') {
+                         _sandboxReactRoot.render(React.createElement(comp));
+                         rendered = true;
+                         break;
+                      }
+                   }
+                   if (!rendered) {
+                      const keys = Object.keys(registry).filter(k => /^[A-Z]/.test(k));
+                      if (keys.length > 0) {
+                         const comp = registry[keys[keys.length - 1]];
+                         if (typeof comp === 'function') {
+                            _sandboxReactRoot.render(React.createElement(comp));
+                            rendered = true;
+                         }
+                      }
+                   }
+                   if (!rendered && ${!(sandboxCode.includes('ReactDOM.render') || sandboxCode.includes('createRoot'))}) {
+                      _sandboxRootEl.innerHTML = '<div style="color:#f87171; padding: 20px;">Could not find a default export component to render.</div>';
+                   }
                 }
               } catch (err) {
                 document.getElementById('root').innerHTML = '<div style="color:#f87171; padding: 20px; font-family: monospace;"><h3>Compilation Error</h3><pre>' + err.message + '</pre></div>';
@@ -762,12 +877,17 @@ function ScriptPlayground({ block }: ScriptPlaygroundProps) {
 
         {/* Terminal Screen Body */}
         <div className="flex-1 p-5 overflow-y-auto font-mono text-[13px] bg-black/60 flex flex-col gap-2 relative">
-          {/* Running Overlay indicator */}
           {(status === 'loading' || status === 'running') && !stdout && !stderr && (
             <div className="absolute inset-0 flex items-center justify-center bg-black/40 backdrop-blur-xs select-none">
-              <div className="flex flex-col items-center gap-3 p-5 rounded-2xl bg-[#0b0b0f] border border-white/10 shadow-2xl">
-                <Loader size={24} className="animate-spin text-accent" style={{ color: 'var(--accent)' }} />
-                <span className="text-[12px] font-bold text-white/60 uppercase tracking-widest">{statusMessage}</span>
+              <div className="flex flex-col items-center gap-4 p-6 rounded-2xl bg-[#0b0b0f] border border-white/10 shadow-2xl">
+                <div className="relative flex items-center justify-center w-10 h-10">
+                  <svg className="animate-spin w-full h-full text-accent" viewBox="0 0 100 100" style={{ color: 'var(--accent)', animationDuration: '2.5s' }}>
+                    <circle cx="50" cy="50" r="40" stroke="currentColor" strokeWidth="6" strokeDasharray="15 10" fill="none" opacity="0.15" />
+                    <circle cx="50" cy="50" r="40" stroke="currentColor" strokeWidth="6" strokeDasharray="35 115" fill="none" strokeLinecap="round" />
+                  </svg>
+                  <div className="absolute w-3.5 h-3.5 rounded-full bg-accent animate-pulse shadow-[0_0_10px_var(--accent)]" style={{ backgroundColor: 'var(--accent)' }} />
+                </div>
+                <span className="text-[11px] font-bold text-white/60 uppercase tracking-widest animate-pulse">{statusMessage}</span>
               </div>
             </div>
           )}

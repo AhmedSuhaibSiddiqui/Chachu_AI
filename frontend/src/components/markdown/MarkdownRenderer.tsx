@@ -25,8 +25,33 @@ import RecipeCard from '../chat/RecipeCard';
 import QuizWidget from '../chat/QuizWidget';
 import DesignSystemCard from '../chat/DesignSystemCard';
 import PoemCard from '../chat/PoemCard';
-import TableWidget from '../chat/TableWidget';
 import ProductivityWidget from '../chat/ProductivityWidget';
+import { WeatherWidget } from '../chat/WeatherWidget';
+import TableWidget from '../chat/TableWidget';
+
+// Premium Rotating Dashed HUD Loader Component
+function PremiumLoader({ color = 'var(--accent)', size = 40 }: { color?: string; size?: number }) {
+  return (
+    <div className="relative flex items-center justify-center" style={{ width: size, height: size }}>
+      {/* Outer rotating dashed ring */}
+      <svg className="animate-spin w-full h-full" viewBox="0 0 100 100" style={{ color: color, animationDuration: '2.5s' }}>
+        <circle cx="50" cy="50" r="40" stroke="currentColor" strokeWidth="6" strokeDasharray="15 10" fill="none" opacity="0.15" />
+        <circle cx="50" cy="50" r="40" stroke="currentColor" strokeWidth="6" strokeDasharray="35 115" fill="none" strokeLinecap="round" />
+      </svg>
+      {/* Inner core pulsing */}
+      <div 
+        className="absolute rounded-full animate-pulse" 
+        style={{ 
+          width: size * 0.35, 
+          height: size * 0.35, 
+          backgroundColor: color,
+          boxShadow: `0 0 12px ${color}`
+        }} 
+      />
+    </div>
+  );
+}
+
 
 interface MarkdownRendererProps {
   content: string;
@@ -46,7 +71,7 @@ export default function MarkdownRenderer({ content, onSend, loading }: MarkdownR
     // Check if there are multiple code blocks (excluding mermaid & recipe & quiz & design_system & poem & productivity)
     const matches = Array.from(content.matchAll(codeBlockRegex)).filter(m => {
       const rawLang = m[1].trim().toLowerCase().split(/\s+/)[0];
-      return !['mermaid', 'recipe', 'quiz', 'design_system', 'poem', 'productivity'].includes(rawLang);
+      return !['mermaid', 'recipe', 'quiz', 'design_system', 'poem', 'productivity', 'weather'].includes(rawLang);
     });
 
     if (matches.length > 0) {
@@ -54,7 +79,7 @@ export default function MarkdownRenderer({ content, onSend, loading }: MarkdownR
         let rawLangLine = langLine.trim();
         let rawLang = rawLangLine.split(/\s+/)[0].toLowerCase();
         
-        if (['mermaid', 'recipe', 'quiz', 'design_system', 'poem', 'productivity'].includes(rawLang)) return fullMatch;
+        if (['mermaid', 'recipe', 'quiz', 'design_system', 'poem', 'productivity', 'weather'].includes(rawLang)) return fullMatch;
 
         // Skip very short blocks (e.g. `npm start`) from tabs unless there are multiple
         if (matches.length === 1 && code.split('\n').length <= 2) {
@@ -228,7 +253,7 @@ export default function MarkdownRenderer({ content, onSend, loading }: MarkdownR
                 } catch (e) {
                   return (
                     <div className="my-6 w-full p-12 rounded-2xl flex flex-col items-center justify-center gap-5 border shadow-xl" style={{ background: '#1A1A1C', borderColor: '#3F3F46' }}>
-                       <div className="w-8 h-8 border-4 border-t-transparent rounded-full animate-spin" style={{ borderColor: 'var(--border-accent)', borderTopColor: 'var(--accent)' }} />
+                       <PremiumLoader color="var(--accent)" size={42} />
                        <p style={{ color: 'var(--accent)', fontFamily: "'Poppins', sans-serif" }} className="text-xl animate-pulse tracking-wide font-light">Crafting the perfect recipe for you...</p>
                     </div>
                   );
@@ -241,7 +266,7 @@ export default function MarkdownRenderer({ content, onSend, loading }: MarkdownR
                 } catch (e) {
                   return (
                     <div className="my-4 w-full max-w-sm p-5 rounded-xl border shadow-lg flex items-center gap-4" style={{ background: '#1A1A1C', borderColor: '#3F3F46' }}>
-                       <div className="w-5 h-5 border-2 border-t-transparent rounded-full animate-spin" style={{ borderColor: 'var(--border-accent)', borderTopColor: 'var(--accent)' }} />
+                       <PremiumLoader color="var(--accent)" size={24} />
                        <p style={{ color: '#E4E4E7' }} className="text-[14.5px] font-medium animate-pulse">Finding the best options...</p>
                     </div>
                   );
@@ -254,7 +279,7 @@ export default function MarkdownRenderer({ content, onSend, loading }: MarkdownR
                 } catch (e) {
                   return (
                     <div className="my-6 w-full p-8 rounded-2xl flex flex-col items-center justify-center gap-5 border shadow-xl" style={{ background: '#1A1A1A', borderColor: '#333333' }}>
-                       <div className="w-8 h-8 border-4 border-t-transparent rounded-full animate-spin" style={{ borderColor: 'rgba(138, 43, 226, 0.2)', borderTopColor: '#8A2BE2' }} />
+                       <PremiumLoader color="#8A2BE2" size={42} />
                        <p style={{ color: '#E4E4E7', fontFamily: "'Inter', sans-serif" }} className="text-sm animate-pulse tracking-wide">Generating beautiful design system...</p>
                     </div>
                   );
@@ -267,7 +292,7 @@ export default function MarkdownRenderer({ content, onSend, loading }: MarkdownR
                 } catch (e) {
                   return (
                     <div className="my-6 w-full p-12 rounded-2xl flex flex-col items-center justify-center gap-5 border shadow-xl" style={{ background: '#1A1A1C', borderColor: '#3F3F46' }}>
-                       <div className="w-8 h-8 border-4 border-t-transparent rounded-full animate-spin" style={{ borderColor: 'rgba(138, 43, 226, 0.2)', borderTopColor: '#8A2BE2' }} />
+                       <PremiumLoader color="#8A2BE2" size={42} />
                        <p style={{ color: '#E4E4E7', fontFamily: "'Poppins', sans-serif" }} className="text-xl animate-pulse tracking-wide font-light">Composing poetic verses...</p>
                     </div>
                   );
@@ -280,8 +305,21 @@ export default function MarkdownRenderer({ content, onSend, loading }: MarkdownR
                 } catch (e) {
                   return (
                     <div className="my-6 w-full p-8 rounded-2xl flex flex-col items-center justify-center gap-4 border shadow-xl" style={{ background: 'linear-gradient(145deg, rgba(26,26,28,0.9), rgba(18,18,20,0.95))', borderColor: 'rgba(255,255,255,0.05)' }}>
-                       <div className="w-6 h-6 border-3 border-t-transparent rounded-full animate-spin" style={{ borderColor: 'var(--border-accent)', borderTopColor: 'var(--accent)' }} />
+                       <PremiumLoader color="var(--accent)" size={32} />
                        <p style={{ color: 'var(--accent)', fontFamily: "'Inter', sans-serif" }} className="text-xs uppercase tracking-widest font-bold animate-pulse">Structuring Action Plan...</p>
+                    </div>
+                  );
+                }
+              }
+              if (language === 'weather') {
+                try {
+                  const data = JSON.parse(codeStr);
+                  return <WeatherWidget data={data} />;
+                } catch (e) {
+                  return (
+                    <div className="my-4 w-full max-w-[340px] h-[220px] rounded-3xl flex flex-col items-center justify-center gap-3 border shadow-xl" style={{ background: '#1e293b', borderColor: '#334155' }}>
+                       <PremiumLoader color="#38bdf8" size={42} />
+                       <p className="text-sm font-medium text-sky-200 animate-pulse">Fetching latest weather...</p>
                     </div>
                   );
                 }

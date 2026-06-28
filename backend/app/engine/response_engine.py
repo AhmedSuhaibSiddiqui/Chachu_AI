@@ -10,11 +10,13 @@ from hijridate import Gregorian
 
 from app.data.domain_tips import DOMAIN_TIPS_EN
 from app.data.song_replies import get_song_reply
-from app.engine.domain_detector import detect_domain, extract_song_name, is_song_request
+from app.engine.domain_detector import detect_domain, extract_song_name, is_song_request, is_web_search_request
 from app.engine.mood_detector import detect_mood
 from app.engine.reaction_detector import detect_reaction
 from app.gemini.client import get_reply as gemini_reply
 from app.utils.document_parser import parse_document
+import asyncio
+from duckduckgo_search import DDGS
 
 # Generic English fallbacks — used only if Ollama is unreachable
 _FALLBACK_REPLIES: list[str] = [
@@ -132,6 +134,30 @@ async def build_reply(
                         ]
                     )
                     text = f"{text}\n\n[System Note: I searched YouTube for the user's query. Here are the top live results:\n{vid_context}\nUse this real-time data to answer them intelligently! Do not say you cannot browse the internet.]"
+        elif is_web_search_request(text) or domain == "search":
+            try:
+                def run_search():
+                    with DDGS() as ddgs:
+                        # Return top 3 results
+                        return list(ddgs.text(text, max_results=3))
+                
+                results = await asyncio.to_thread(run_search)
+                if results:
+                    search_context = "\n".join(
+                        [f"- Title: {r.get('title')}\n  Snippet: {r.get('body')}\n  URL: {r.get('href')}" for r in results]
+                    )
+                    text = f"{text}\n\n[System Note: I automatically searched the web using DuckDuckGo for the user's query. Here are the top live results:\n{search_context}\nUse this real-time data to answer them intelligently! CRITICAL: If the user is asking about the weather, you MUST first output a friendly one-liner explaining the weather, and THEN output a clean JSON block enclosed in ```weather ... ``` with this exact schema: {{\"location\": \"City, Country\", \"temperature\": \"...°C\", \"condition\": \"Clear Sky\", \"is_night\": boolean, \"humidity\": \"...%\", \"wind\": \"... m/s\"}}. Our frontend will parse this JSON and render a gorgeous native dynamic widget. Do NOT output a wall of text.]"
+            except Exception as e:
+                print(f"Web search failed: {e}")
+
+        # Always Query Long-Term RAG Memory for Context
+        try:
+            from app.utils.rag_store import query_memory
+            rag_context = await asyncio.to_thread(query_memory, text, 5)
+            if rag_context:
+                text = f"{text}\n\n{rag_context}\n[System Note: Use the retrieved context above to answer if relevant.]"
+        except Exception as e:
+            print(f"RAG query failed: {e}")
 
         reply, new_prefs = await gemini_reply(
             text,

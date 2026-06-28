@@ -69,8 +69,19 @@ class MessageOut(BaseModel):
 
 class UserSignup(BaseModel):
     username: str = Field(..., min_length=3, max_length=50)
-    email: str = Field(..., min_length=5, max_length=100)
-    password: str = Field(..., min_length=6, max_length=100)
+    email: str = Field(..., min_length=5, max_length=100, pattern=r"^[\w\.-]+@[\w\.-]+\.\w+$")
+    password: str = Field(..., min_length=8, max_length=100)
+
+    @field_validator("password")
+    @classmethod
+    def validate_strong_password(cls, v: str) -> str:
+        if len(v) < 8:
+            raise ValueError("Password must be at least 8 characters long.")
+        if not any(char.isdigit() for char in v):
+            raise ValueError("Password must contain at least one digit.")
+        if not any(char.isalpha() for char in v):
+            raise ValueError("Password must contain at least one letter.")
+        return v
 
 
 class UserLogin(BaseModel):
@@ -91,3 +102,16 @@ class AuthResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
     user: UserResponse
+
+
+class DostiRequest(BaseModel):
+    session_ids: list[str]
+
+
+class DostiStats(BaseModel):
+    score: int
+    level: int
+    title: str
+    nextLevelScore: int
+    prevLevelScore: int
+    percentage: int

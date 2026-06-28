@@ -23,13 +23,11 @@ def parse_document(file_data: str, file_name: str) -> str | None:
 
             doc = fitz.open(stream=decoded_bytes, filetype="pdf")
             text_blocks = []
-            max_pages = min(20, len(doc))
-            for i in range(max_pages):
+            for i in range(min(len(doc), 20)):
                 page = doc[i]
                 text_blocks.append(f"--- Page {i + 1} ---")
                 text_blocks.append(page.get_text("text"))
             doc.close()
-            return "\n".join(text_blocks)
 
         elif ext == "docx" or ext == "doc":
             import docx
@@ -43,7 +41,6 @@ def parse_document(file_data: str, file_name: str) -> str | None:
                 for row in table.rows:
                     row_data = [cell.text.strip() for cell in row.cells]
                     text_blocks.append(" | ".join(row_data))
-            return "\n".join(text_blocks)
 
         elif ext == "xlsx" or ext == "xls":
             import openpyxl
@@ -60,11 +57,18 @@ def parse_document(file_data: str, file_name: str) -> str | None:
                     row_data = [str(cell) if cell is not None else "" for cell in row]
                     if any(row_data):
                         text_blocks.append(" | ".join(row_data))
-            return "\n".join(text_blocks)
 
         else:
             log.warning(f"Unsupported document extension: {ext}")
             return None
+
+        # Index the extracted text into ChromaDB
+        full_text = "\n".join(text_blocks)
+        from app.utils.rag_store import index_document
+        index_document(file_name, full_text)
+        
+        # Return a short confirmation instead of the full 500 pages!
+        return f"[System Note: The document '{file_name}' was successfully uploaded and indexed into the AI's long-term vector memory. You can now answer questions about it.]"
 
     except Exception as e:
         log.error(f"Error parsing document {file_name}: {e}")

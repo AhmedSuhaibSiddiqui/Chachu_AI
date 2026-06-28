@@ -2,7 +2,7 @@ import re
 
 from app.data.keywords import DOMAIN_KEYWORDS, SONG_TRIGGERS
 
-_PRIORITY_ORDER = ["cooking", "coding", "video", "design", "study"]
+_PRIORITY_ORDER = ["search", "cooking", "coding", "video", "design", "study"]
 
 # Patterns to extract a named song from user message
 _SONG_NAME_PATTERNS = [
@@ -75,3 +75,20 @@ def extract_song_name(text: str) -> str | None:
                 return text[start : start + len(candidate)].strip()
 
     return None
+
+def is_web_search_request(text: str) -> bool:
+    lower = text.lower()
+    search_keywords = [
+        "search for", "look up", "google", "what is the latest", 
+        "current news", "weather in", "how is the weather", "current time",
+        "latest version of"
+    ]
+    for kw in search_keywords:
+        if kw in lower:
+            return True
+    
+    # Also trigger on questions that are highly likely to need search
+    if re.search(r"who is .* currently", lower) or re.search(r"what is .* right now", lower):
+        return True
+        
+    return False

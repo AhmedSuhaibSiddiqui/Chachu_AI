@@ -57,6 +57,19 @@ export default function AuthModal({ open, onClose, sessionId }: Props) {
         if (!username.trim()) {
           throw new Error('Username is required');
         }
+        const emailRegex = /^[\w\.-]+@[\w\.-]+\.\w+$/;
+        if (!emailRegex.test(email)) {
+          throw new Error('Please enter a valid email address.');
+        }
+        if (password.length < 8) {
+          throw new Error('Password must be at least 8 characters long.');
+        }
+        if (!/[a-zA-Z]/.test(password)) {
+          throw new Error('Password must contain at least one letter.');
+        }
+        if (!/\d/.test(password)) {
+          throw new Error('Password must contain at least one digit.');
+        }
         await signup(username, email, password, sessionId);
         toast.success('Account created successfully!');
       }

@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 import type { ChatResponse, Settings, ToneMode, Conversation } from '../types';
+import type { DostiStats } from '../utils/dosti';
 
 const BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? 'http://localhost:8000';
 const API  = `${BASE}/api/v1`;
@@ -134,4 +135,16 @@ export async function getUserSessions(): Promise<Conversation[]> {
     title: s.title || (s.nickname ? `${s.nickname}'s Chat (${s.tone})` : `Chat (${s.tone})`),
     createdAt: s.created_at
   }));
+}
+
+export async function fetchGlobalDosti(sessionIds: string[]): Promise<DostiStats> {
+  const res = await fetch(`${API}/dosti/global`, {
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ session_ids: sessionIds })
+  });
+  if (!res.ok) {
+    throw new Error(`fetchGlobalDosti failed: ${res.status}`);
+  }
+  return res.json() as Promise<DostiStats>;
 }

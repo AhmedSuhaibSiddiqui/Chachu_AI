@@ -1,13 +1,20 @@
 import os
+import secrets
+import logging
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import bcrypt
 import jwt
 
-JWT_SECRET_KEY = os.environ.get(
-    "JWT_SECRET_KEY", "chachu_ai_super_secret_key_123456789"
-)
+JWT_SECRET_KEY = os.environ.get("JWT_SECRET_KEY")
+if not JWT_SECRET_KEY:
+    logging.getLogger("app.security").warning(
+        "JWT_SECRET_KEY env variable not set! Generating a transient random key. "
+        "Note: User sessions will be invalidated when the server restarts."
+    )
+    JWT_SECRET_KEY = secrets.token_hex(32)
+
 JWT_ALGORITHM = os.environ.get("JWT_ALGORITHM", "HS256")
 ACCESS_TOKEN_EXPIRE_MINUTES = 1440  # 24 hours
 

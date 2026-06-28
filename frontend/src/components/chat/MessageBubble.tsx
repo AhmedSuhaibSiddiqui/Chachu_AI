@@ -11,7 +11,7 @@
  *   - Full markdown via MarkdownRenderer
  *   - Mood badge + reaction pill + timestamp below
  */
-import { useEffect, useReducer } from 'react';
+import { useEffect, useReducer, memo } from 'react';
 import { toast } from 'sonner';
 import { TypingIcon, IdleIcon } from '../ui/AnimatedIcons';
 import type { Message } from '../../types';
@@ -69,7 +69,7 @@ interface MessageBubbleProps {
   onEdit?: (messageId: string, text: string) => void;
 }
 
-export default function MessageBubble({ message, isLatest, showMusicEmbed, onSend, loading, onEdit }: MessageBubbleProps) {
+const MessageBubble = memo(function MessageBubble({ message, isLatest, showMusicEmbed, onSend, loading, onEdit }: MessageBubbleProps) {
   const isBot    = message.sender === 'bot';
   const hasSong  = isBot && message.tracks && message.tracks.length > 0;
 
@@ -313,4 +313,11 @@ export default function MessageBubble({ message, isLatest, showMusicEmbed, onSen
       </div>
     </div>
   );
-}
+}, (prev, next) => {
+  return prev.message.id === next.message.id &&
+         prev.message.text === next.message.text &&
+         prev.loading === next.loading;
+});
+
+export default MessageBubble;
+

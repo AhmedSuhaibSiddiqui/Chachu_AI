@@ -24,9 +24,9 @@ export async function exportToWord(markdown: string, title: string = "Document")
     for (const part of parts) {
       if (!part) continue;
       if (part.startsWith('**') && part.endsWith('**')) {
-        runs.push(new TextRun({ text: part.slice(2, -2), bold: true, font: "Times New Roman", size: 24 }));
+        runs.push(new TextRun({ text: part.slice(2, -2), bold: true, font: "Poppins", size: 24 }));
       } else if (part.startsWith('*') && part.endsWith('*')) {
-        runs.push(new TextRun({ text: part.slice(1, -1), italics: true, font: "Times New Roman", size: 24 }));
+        runs.push(new TextRun({ text: part.slice(1, -1), italics: true, font: "Poppins", size: 24 }));
       } else if (part.startsWith('`') && part.endsWith('`')) {
         runs.push(new TextRun({ 
           text: part.slice(1, -1), 
@@ -35,7 +35,7 @@ export async function exportToWord(markdown: string, title: string = "Document")
           shading: { type: ShadingType.CLEAR, fill: "F3F4F6" } 
         }));
       } else {
-        runs.push(new TextRun({ text: part, font: "Times New Roman", size: 24 }));
+        runs.push(new TextRun({ text: part, font: "Poppins", size: 24 }));
       }
     }
     return runs;
@@ -126,7 +126,7 @@ export async function exportToWord(markdown: string, title: string = "Document")
       default: {
         document: {
           run: {
-            font: "Times New Roman",
+            font: "Poppins",
             size: 24, // 12pt (24 half-points)
             color: "000000",
           },
@@ -142,7 +142,7 @@ export async function exportToWord(markdown: string, title: string = "Document")
           basedOn: "Normal",
           next: "Normal",
           quickFormat: true,
-          run: { font: "Times New Roman", size: 36, bold: true, color: headingColor },
+          run: { font: "Poppins", size: 36, bold: true, color: headingColor },
           paragraph: { spacing: { before: 240, after: 120 } },
         },
         {
@@ -151,7 +151,7 @@ export async function exportToWord(markdown: string, title: string = "Document")
           basedOn: "Normal",
           next: "Normal",
           quickFormat: true,
-          run: { font: "Times New Roman", size: 32, bold: true, color: headingColor },
+          run: { font: "Poppins", size: 32, bold: true, color: headingColor },
           paragraph: { spacing: { before: 240, after: 120 } },
         },
         {
@@ -160,7 +160,7 @@ export async function exportToWord(markdown: string, title: string = "Document")
           basedOn: "Normal",
           next: "Normal",
           quickFormat: true,
-          run: { font: "Times New Roman", size: 28, bold: true, color: headingColor },
+          run: { font: "Poppins", size: 28, bold: true, color: headingColor },
           paragraph: { spacing: { before: 240, after: 120 } },
         }
       ]

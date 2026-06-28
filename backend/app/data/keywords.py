@@ -10,6 +10,20 @@ SONG_TRIGGERS: set[str] = {
 }
 
 DOMAIN_KEYWORDS: dict[str, set[str]] = {
+    "search": {
+        "search",
+        "find",
+        "latest",
+        "who",
+        "what is",
+        "when",
+        "where",
+        "weather",
+        "news",
+        "current",
+        "price",
+        "stock",
+    },
     "cooking": {
         "khana",
         "recipe",

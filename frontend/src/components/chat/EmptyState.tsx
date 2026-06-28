@@ -91,6 +91,7 @@ function SparklesIcon() {
 
 import { IdleIcon } from '../ui/AnimatedIcons';
 import type { ToneMode } from '../../types';
+import { motion, Variants } from 'framer-motion';
 
 // ── Main Component ────────────────────────────────────────────────
 
@@ -132,13 +133,29 @@ export default function EmptyState({ nickname, onSend, loading, onStop, value, o
     }
   };
 
+  const containerVariants: Variants = {
+    hidden: { opacity: 0 },
+    visible: { 
+      opacity: 1,
+      transition: { staggerChildren: 0.15, delayChildren: 0.1 }
+    }
+  };
+
+  const itemVariants: Variants = {
+    hidden: { y: 20, opacity: 0 },
+    visible: { y: 0, opacity: 1, transition: { type: 'spring', stiffness: 300, damping: 24 } }
+  };
+
   return (
-    <div
+    <motion.div
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
       className="flex flex-col items-center justify-center h-full px-6"
       style={{ paddingBottom: '8vh' }}
     >
       {/* ── Hero section ─────────────────────────────────── */}
-      <div className="flex items-center justify-center gap-4 mb-10 text-center">
+      <motion.div variants={itemVariants} className="flex items-center justify-center gap-4 mb-10 text-center">
         <div className="w-16 h-16 opacity-90 drop-shadow-lg flex-shrink-0">
           <IdleIcon />
         </div>
@@ -154,10 +171,10 @@ export default function EmptyState({ nickname, onSend, loading, onStop, value, o
         >
           {getGreeting()}
         </h1>
-      </div>
+      </motion.div>
 
       {/* ── Input card ───────────────────────────────────── */}
-      <div className="w-full max-w-2xl mx-auto drop-shadow-2xl">
+      <motion.div variants={itemVariants} className="w-full max-w-2xl mx-auto drop-shadow-2xl">
         <ChatInput
           onSend={(text, imageData, fileData, fileName) => onSend(text, imageData, fileData, fileName)}
           loading={loading}
@@ -166,10 +183,11 @@ export default function EmptyState({ nickname, onSend, loading, onStop, value, o
           onChange={onChange}
           variant="centered"
         />
-      </div>
+      </motion.div>
 
       {/* ── Quick action chips ────────────────────────────── */}
-      <div
+      <motion.div
+        variants={itemVariants}
         style={{
           display:        'flex',
           flexWrap:       'wrap',
@@ -214,7 +232,7 @@ export default function EmptyState({ nickname, onSend, loading, onStop, value, o
             {q.label}
           </button>
         ))}
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import type { Conversation } from '../../hooks/useConversations';
 import type { Message } from '../../types';
 import { calculateDosti } from '../../utils/dosti';
@@ -6,6 +7,8 @@ import SidebarHeader from '../sidebar/SidebarHeader';
 import SidebarFooter from '../sidebar/SidebarFooter';
 import NavItem from '../sidebar/NavItem';
 import ConvItem from '../sidebar/ConvItem';
+import { fetchGlobalDosti } from '../../lib/api';
+import type { DostiStats } from '../../utils/dosti';
 
 interface Props {
   open: boolean;
@@ -44,7 +47,19 @@ export default function Sidebar({
   open, conversations, activeId, messages, onNewChat, onSwitch, onDelete, onOpenSettings, onToggle, onTogglePin,
 }: Props) {
   const [chatToDelete, setChatToDelete] = useState<string | null>(null);
-  const dostiStats = calculateDosti(messages);
+  const [dostiStats, setDostiStats] = useState<DostiStats>({
+    score: 0, level: 1, title: 'Stranger', nextLevelScore: 100, prevLevelScore: 0, percentage: 0
+  });
+
+  // Fetch global dosti stats whenever conversations list changes or new messages are sent
+  useEffect(() => {
+    const sessionIds = conversations.map(c => c.id);
+    if (sessionIds.length > 0) {
+      fetchGlobalDosti(sessionIds)
+        .then(setDostiStats)
+        .catch(console.error);
+    }
+  }, [conversations, messages.length]); // trigger on new messages too so it updates live
 
   // Dynamic grouping logic
   const groupConversations = () => {
@@ -200,26 +215,53 @@ export default function Sidebar({
 
         {/* Dosti Meter */}
         {open && (
-          <div className="px-4 py-3 mx-2 mb-2 rounded-xl bg-white/[0.02] border border-white/5 backdrop-blur-md">
-            <div className="flex justify-between items-center mb-1.5">
-              <span className="text-[11px] font-black tracking-wider text-white/50 uppercase">Friendship Level</span>
-              <span className="text-[11px] font-bold text-accent drop-shadow-[0_0_8px_var(--accent)]">{dostiStats.title} (Lvl {dostiStats.level})</span>
+          <motion.div 
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="px-4 py-3.5 mx-3 mb-3 rounded-2xl relative overflow-hidden border border-[var(--accent)]/20 group cursor-default shadow-[0_4px_20px_rgba(0,0,0,0.3)] backdrop-blur-xl"
+            style={{
+              background: 'linear-gradient(145deg, rgba(20,20,25,0.95) 0%, rgba(30,30,40,0.85) 100%)',
+            }}
+          >
+            {/* Animated neon glow background */}
+            <div className="absolute -inset-10 opacity-0 group-hover:opacity-20 transition-opacity duration-1000 blur-2xl pointer-events-none"
+                 style={{ background: 'radial-gradient(circle, var(--accent) 0%, transparent 70%)' }} />
+
+            <div className="flex justify-between items-end mb-2.5 relative z-10">
+              <div className="flex flex-col gap-0.5">
+                <span className="text-[9px] font-black tracking-[0.2em] text-white/40 uppercase">Global Rank</span>
+                <span className="text-[14px] font-bold text-white tracking-wide">{dostiStats.title}</span>
+              </div>
+              <div className="flex items-center gap-1.5 bg-black/40 px-2 py-0.5 rounded-md border border-white/5 shadow-inner">
+                <span className="text-[10px] font-bold text-accent" style={{ color: 'var(--accent)', textShadow: '0 0 10px var(--accent)' }}>LVL {dostiStats.level}</span>
+              </div>
             </div>
-            <div className="w-full bg-white/[0.05] h-1.5 rounded-full overflow-hidden border border-white/5">
-              <div 
-                className="h-full rounded-full transition-all duration-500 ease-out" 
+
+            <div className="w-full bg-black/60 h-2.5 rounded-full overflow-hidden border border-white/10 shadow-inner relative z-10 p-[1px]">
+              <motion.div 
+                initial={{ width: 0 }}
+                animate={{ width: `${dostiStats.percentage}%` }}
+                transition={{ duration: 1, ease: 'easeOut', type: 'spring' }}
+                className="h-full rounded-full relative" 
                 style={{ 
-                  width: `${dostiStats.percentage}%`,
-                  background: 'linear-gradient(90deg, var(--accent) 0%, var(--accent-light) 100%)',
-                  boxShadow: '0 0 8px var(--accent)'
+                  background: 'linear-gradient(90deg, var(--accent) 0%, var(--accent-light, #fff) 100%)',
+                  boxShadow: '0 0 12px var(--accent)'
                 }}
-              />
+              >
+                {/* Inner shine */}
+                <div className="absolute inset-0 bg-white/20 rounded-full" />
+              </motion.div>
             </div>
-            <div className="flex justify-between text-[9px] font-semibold text-white/30 uppercase mt-1">
-              <span>XP: {dostiStats.score}</span>
-              {dostiStats.level < 5 && <span>Next: {dostiStats.nextLevelScore}</span>}
+
+            <div className="flex justify-between items-center text-[10px] font-semibold text-white/40 uppercase mt-2 relative z-10 px-0.5">
+              <span>{dostiStats.score} XP</span>
+              {dostiStats.level < 5 ? (
+                <span className="text-white/30">{dostiStats.nextLevelScore} XP</span>
+              ) : (
+                <span className="text-accent" style={{ color: 'var(--accent)' }}>MAXED</span>
+              )}
             </div>
-          </div>
+          </motion.div>
         )}
 
         {/* Footer */}

@@ -97,16 +97,18 @@ function AppContent() {
     };
   }, [isResizing]);
 
-  // Show a full-screen loader while validating JWT token
   if (authLoading) {
     return (
       <div className="min-h-screen w-full flex items-center justify-center bg-[#1A1A1A]">
-        <div className="flex flex-col items-center gap-4 text-center">
-          <svg className="animate-spin h-10 w-10 text-[#8A2BE2]" fill="none" viewBox="0 0 24 24">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-          </svg>
-          <span className="text-white/40 text-xs tracking-wider">Validating session...</span>
+        <div className="flex flex-col items-center gap-5 text-center">
+          <div className="relative flex items-center justify-center w-14 h-14">
+            <svg className="animate-spin w-full h-full text-[#8A2BE2]" viewBox="0 0 100 100" style={{ animationDuration: '2.5s' }}>
+              <circle cx="50" cy="50" r="40" stroke="currentColor" strokeWidth="5" strokeDasharray="15 10" fill="none" opacity="0.15" />
+              <circle cx="50" cy="50" r="40" stroke="currentColor" strokeWidth="5" strokeDasharray="35 115" fill="none" strokeLinecap="round" />
+            </svg>
+            <div className="absolute w-5 h-5 rounded-full bg-[#8A2BE2] animate-pulse shadow-[0_0_15px_#8A2BE2]" />
+          </div>
+          <span className="text-white/50 text-[11px] font-bold uppercase tracking-widest animate-pulse mt-1">Validating session...</span>
         </div>
       </div>
     );
